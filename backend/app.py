@@ -21,3 +21,8 @@ def health():
         "project": "AI Smart Schedule Tracker",
         "version": "1.0"
     }
+from database import engine, Base
+
+import models.task
+
+Base.metadata.create_all(bind=engine)
