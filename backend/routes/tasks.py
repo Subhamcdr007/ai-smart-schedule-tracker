@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from database import get_db
 from models.task import Task
-from schemas.task import TaskCreate
+from schemas.task import TaskCreate, TaskUpdate
 
 router = APIRouter()
 
@@ -36,4 +36,26 @@ def create_task(
     return {
         "message": "Task created successfully",
         "task": new_task.title
+    }
+
+@router.put("/tasks/{task_id}")
+def update_task(
+    task_id: int,
+    updated_task: TaskUpdate,
+    db: Session = Depends(get_db)
+):
+    task = db.query(Task).filter(Task.id == task_id).first()
+
+    if not task:
+        return {"message": "Task not found"}
+
+    task.title = updated_task.title
+    task.status = updated_task.status
+
+    db.commit()
+    db.refresh(task)
+
+    return {
+        "message": "Task updated successfully",
+        "task": task
     }
