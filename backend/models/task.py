@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String
+from sqlalchemy import Column, Integer, String, Date
 
 from database import Base
 
@@ -12,3 +12,11 @@ class Task(Base):
     title = Column(String(200), nullable=False)
 
     status = Column(String(20), default="Pending")
+
+    due_date = Column(Date, nullable=True)
+
+    priority = Column(String(20), default="Medium")
+
+    category = Column(String(30), default="General")
+
+    
