@@ -1,19 +1,30 @@
-from fastapi import APIRouter, Depends
+from typing import Optional
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from database import get_db
 from models.task import Task
 from schemas.task import TaskCreate, TaskUpdate
 
+
 router = APIRouter()
 
 
 @router.get("/tasks")
 def get_tasks(
+    status: Optional[str] = None,
+    title: Optional[str] = None,
     db: Session = Depends(get_db)
 ):
+    query = db.query(Task)
 
-    tasks = db.query(Task).all()
+    if status:
+        query = query.filter(Task.status == status)
+
+    if title:
+        query = query.filter(Task.title.ilike(f"%{title}%"))
+
+    tasks = query.all()
 
     return tasks
 
@@ -47,7 +58,10 @@ def update_task(
     task = db.query(Task).filter(Task.id == task_id).first()
 
     if not task:
-        return {"message": "Task not found"}
+        raise HTTPException(
+            status_code=404,
+            detail="Task not found"
+        )
 
     task.title = updated_task.title
     task.status = updated_task.status
@@ -69,7 +83,10 @@ def delete_task(
     task = db.query(Task).filter(Task.id == task_id).first()
 
     if not task:
-        return {"message": "Task not found"}
+        raise HTTPException(
+            status_code=404,
+            detail="Task not found"
+        )
 
     db.delete(task)
     db.commit()
