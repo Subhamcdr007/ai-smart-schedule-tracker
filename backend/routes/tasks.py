@@ -10,10 +10,14 @@ from schemas.task import TaskCreate, TaskUpdate
 router = APIRouter()
 
 
+from typing import Optional
+
 @router.get("/tasks")
 def get_tasks(
     status: Optional[str] = None,
     title: Optional[str] = None,
+    limit: int = 10,
+    offset: int = 0,
     db: Session = Depends(get_db)
 ):
     query = db.query(Task)
@@ -22,9 +26,9 @@ def get_tasks(
         query = query.filter(Task.status == status)
 
     if title:
-        query = query.filter(Task.title.ilike(f"%{title}%"))
+        query = query.filter(Task.title.contains(title))
 
-    tasks = query.all()
+    tasks = query.offset(offset).limit(limit).all()
 
     return tasks
 
