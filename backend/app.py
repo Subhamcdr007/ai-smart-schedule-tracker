@@ -1,12 +1,14 @@
 from fastapi import FastAPI
-from routes.tasks import router as task_router
+from routes import users
+from routes import tasks
 
 app = FastAPI(
     title="AI Smart Schedule Tracker",
     version="1.0"
 )
 
-app.include_router(task_router)
+app.include_router(users.router)
+app.include_router(tasks.router)
 
 @app.get("/")
 def home():
@@ -21,8 +23,9 @@ def health():
         "project": "AI Smart Schedule Tracker",
         "version": "1.0"
     }
-from database import engine, Base
 
+from database import engine, Base
 import models.task
+import models.user
 
 Base.metadata.create_all(bind=engine)

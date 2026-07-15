@@ -6,6 +6,7 @@ from sqlalchemy import asc, desc
 from database import get_db
 from models.task import Task
 from schemas.task import TaskCreate, TaskUpdate
+from models.user import User
 
 router = APIRouter()
 
@@ -47,24 +48,22 @@ def get_tasks(
     tasks = query.offset(offset).limit(limit).all()
 
     return tasks
-
 @router.post("/tasks")
-def create_task(
-    task: TaskCreate,
-    db: Session = Depends(get_db)
-):
+def create_task(task: TaskCreate, db: Session = Depends(get_db)):
     new_task = Task(
         title=task.title,
         due_date=task.due_date,
         priority=task.priority,
         category=task.category
     )
+
     db.add(new_task)
     db.commit()
     db.refresh(new_task)
+
     return {
         "message": "Task created successfully",
-        "task": new_task.title
+        "task": new_task
     }
 
 @router.put("/tasks/{task_id}")
