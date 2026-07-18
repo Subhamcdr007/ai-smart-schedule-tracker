@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | AI Smart Schedule Tracker</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>AI Smart Schedule Tracker</h1>
+
+    <div class="card">
+
+        <h2>My Tasks</h2>
+
+        <input
+            type="text"
+            id="title"
+            placeholder="Task Title"
+        >
+
+        <input
+            type="date"
+            id="due_date"
+        >
+
+        <select id="priority">
+            <option>Low</option>
+            <option selected>Medium</option>
+            <option>High</option>
+        </select>
+
+        <select id="category">
+            <option>General</option>
+            <option>Study</option>
+            <option>Project</option>
+            <option>Personal</option>
+        </select>
+
+        <button onclick="createTask()">
+            Add Task
+        </button>
+
+        <hr>
+
+        <div id="taskList">
+
+        </div>
+
+        <br>
+
+        <button onclick="logout()">
+            Logout
+        </button>
+
+    </div>
+
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/script.js"></script>
+
+</body>
+</html>

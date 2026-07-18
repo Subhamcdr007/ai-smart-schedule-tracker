@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Date
+from sqlalchemy import Column, Integer, String, Date ,ForeignKey
 
 from database import Base
 
@@ -19,4 +19,4 @@ class Task(Base):
 
     category = Column(String(30), default="General")
 
-    
+    user_id = Column(Integer, ForeignKey("users.id"))
