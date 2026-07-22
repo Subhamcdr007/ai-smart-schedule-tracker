@@ -8,6 +8,23 @@ if (!token) {
     window.location.href = "login.html";
 }
 
+// Toast Notification
+function showToast(message, type = "success") {
+
+    const toast = document.getElementById("toast");
+
+    toast.textContent = message;
+
+    toast.className = `toast show ${type}`;
+
+    setTimeout(() => {
+
+        toast.className = "toast";
+
+    }, 3000);
+
+}
+
 // Create Task
 
 async function createTask() {
@@ -46,7 +63,7 @@ async function createTask() {
 
         if (response.ok) {
 
-            alert("Task Added Successfully!");
+           showToast("Task Added Successfully!", "success");
 
             // Clear form
             document.getElementById("title").value = "";
@@ -97,77 +114,175 @@ async function loadTasks() {
 
         }
 
-        const tasks = await response.json();
+   const tasks = await response.json();
 
-        const taskList = document.getElementById("taskList");
+// Search Tasks
+const searchText = document.getElementById("searchTask")
+    ? document.getElementById("searchTask").value.toLowerCase()
+    : "";
 
-        taskList.innerHTML = "";
+const filteredTasks = tasks.filter(task =>
+    task.title.toLowerCase().includes(searchText)
+);
+// Status Filter
+const selectedStatus = document.getElementById("statusFilter")
+    ? document.getElementById("statusFilter").value
+    : "All";
 
-        if (tasks.length === 0) {
+const finalTasks = filteredTasks.filter(task => {
+    if (selectedStatus === "All") {
+        return true;
+    }
 
-            taskList.innerHTML = "<h3>No Tasks Available</h3>";
-            return;
+    return task.status === selectedStatus;
+});
 
-        }
+// Priority Filter
+const selectedPriority = document.getElementById("priorityFilter")
+    ? document.getElementById("priorityFilter").value
+    : "All";
 
-        tasks.forEach(task => {
+const displayTasks = finalTasks.filter(task => {
+    if (selectedPriority === "All") {
+        return true;
+    }
 
-            taskList.innerHTML += `
+    return task.priority === selectedPriority;
+});
 
-                <div class="task-card">
+// Dashboard Statistics
+const total = displayTasks.length;
+const completed = displayTasks.filter(
+    task => task.status === "Completed"
+).length;
+const pending = total - completed;
 
-                    <h3>${task.title}</h3>
+// Update Dashboard
+document.getElementById("totalTasks").textContent = total;
+document.getElementById("pendingTasks").textContent = pending;
+document.getElementById("completedTasks").textContent = completed;
 
-                    <p><b>Status:</b> ${task.status}</p>
+// Update Progress
+const progress = total === 0 ? 0 : Math.round((completed / total) * 100);
 
-                    <p><b>Priority:</b> ${task.priority}</p>
+const progressBar = document.getElementById("progressBar");
+const progressText = document.getElementById("progressText");
+const taskList = document.getElementById("taskList");
 
-                    <p><b>Category:</b> ${task.category}</p>
+if (progressBar) {
+    progressBar.style.width = progress + "%";
+}
 
-                    <p><b>Due Date:</b> ${task.due_date}</p>
+if (progressText) {
+    progressText.textContent = progress + "% Completed";
+}
 
-                    <div class="task-actions">
+taskList.innerHTML = "";
+
+if (displayTasks.length === 0) {
+
+    taskList.innerHTML = "<h3>No Tasks Available</h3>";
+
+    return;
+
+}
+
+displayTasks.forEach(task => {
+
+    let priorityColor = "#22c55e";
+
+    if (task.priority === "High") {
+        priorityColor = "#ef4444";
+    }
+    else if (task.priority === "Medium") {
+        priorityColor = "#f59e0b";
+    }
+
+    const statusColor =
+        task.status === "Completed"
+        ? "#16a34a"
+        : "#2563eb";
+
+    taskList.innerHTML += `
+
+<div class="task-card">
+
+    <div class="task-header">
+
+        <h3>${task.title}</h3>
+
+        <span
+            class="priority-badge"
+            style="background:${priorityColor};">
+
+            ${task.priority}
+
+        </span>
+
+    </div>
+
+    <div class="task-info">
+
+        <p><strong>📅 Due:</strong> ${task.due_date}</p>
+
+        <p><strong>📂 Category:</strong> ${task.category}</p>
+
+        <p>
+
+            <strong>Status:</strong>
+
+            <span style="color:${statusColor};font-weight:bold;">
+
+                ${task.status}
+
+            </span>
+
+        </p>
+
+    </div>
 
     <div class="task-actions">
 
-    ${
-        task.status !== "Completed"
-        ? `<button onclick="completeTask(${task.id})">
-                Complete
-           </button>`
-        : ""
-    }
+        ${
+            task.status !== "Completed"
 
-    <button onclick="editTask(
-        ${task.id},
-        '${task.title}',
-        '${task.due_date}',
-        '${task.priority}',
-        '${task.category}',
-        '${task.status}'
-    )">
-        Edit
-    </button>
+            ? `<button class="complete-btn" onclick="completeTask(${task.id})">
+                    ✔ Complete
+               </button>`
 
-    <button onclick="deleteTask(${task.id})">
-        Delete
-    </button>
+            : ""
+        }
+<button class="edit-btn" onclick="editTask(
+            ${task.id},
+            '${task.title}',
+            '${task.due_date}',
+            '${task.priority}',
+            '${task.category}',
+            '${task.status}'
+        )">
+
+            ✏ Edit
+
+        </button>
+
+        <button class="delete-btn" onclick="deleteTask(${task.id})">
+
+            🗑 Delete
+
+        </button>
+
+    </div>
 
 </div>
 
-                </div>
+`;
 
-                <hr>
-
-            `;
-
-        });
-
-    } catch (error) {
+});
+        } catch (error) {
 
         console.error(error);
 
-        alert("Unable to load tasks");
+        showToast("Unable to load tasks", "error");
 
     }
 
@@ -197,13 +312,13 @@ async function deleteTask(taskId) {
 
         if (response.ok) {
 
-            alert(data.message);
+           showToast(data.message, "success");
 
             loadTasks();
 
         } else {
 
-            alert(data.detail);
+            showToast(data.detail, "error");
 
         }
 
@@ -211,7 +326,7 @@ async function deleteTask(taskId) {
 
         console.error(error);
 
-        alert("Server Error");
+       showToast("Server Error", "error");
 
     }
 
@@ -261,13 +376,13 @@ async function editTask(id, title, due_date, priority, category, status) {
 
         if (response.ok) {
 
-            alert("Task Updated Successfully!");
+            showToast("Task Updated Successfully!", "success");
 
             loadTasks();
 
         } else {
 
-            alert(data.detail);
+           showToast(data.message, "success");
 
         }
 
@@ -275,7 +390,7 @@ async function editTask(id, title, due_date, priority, category, status) {
 
         console.error(error);
 
-        alert("Server Error");
+        showToast("Session Expired!", "warning");
 
     }
 
@@ -300,13 +415,13 @@ async function completeTask(taskId) {
 
         if (response.ok) {
 
-            alert(data.message);
+            showToast(data.message, "success");
 
             loadTasks();
 
         } else {
 
-            alert(data.detail);
+            showToast(data.detail, "error");
 
         }
 
@@ -330,6 +445,26 @@ function logout() {
 
     window.location.href = "login.html";
 
+}
+
+
+const priorityFilter = document.getElementById("priorityFilter");
+
+if (priorityFilter) {
+    priorityFilter.addEventListener("change", loadTasks);
+}
+
+const statusFilter = document.getElementById("statusFilter");
+
+if (statusFilter) {
+    statusFilter.addEventListener("change", loadTasks);
+}
+
+// Live Search
+const searchInput = document.getElementById("searchTask");
+
+if (searchInput) {
+    searchInput.addEventListener("keyup", loadTasks);
 }
 
 // Load Tasks Automatically

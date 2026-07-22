@@ -9,15 +9,62 @@
     <link rel="stylesheet" href="../css/style.css">
 </head>
 
-<body>
+
 
 <div class="container">
 
-    <h1>AI Smart Schedule Tracker</h1>
+    <header class="header">
+        <h1>🤖 AI Smart Schedule Tracker</h1>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </header>
+
+    <!-- Dashboard Cards -->
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <h2 id="totalTasks">0</h2>
+            <p>Total Tasks</p>
+        </div>
+
+        <div class="stat-card">
+            <h2 id="pendingTasks">0</h2>
+            <p>Pending</p>
+        </div>
+
+        <div class="stat-card">
+            <h2 id="completedTasks">0</h2>
+            <p>Completed</p>
+        </div>
+
+    </div>
+
+    <div class="progress-card">
+
+    <div class="progress-header">
+
+        <h3>Overall Progress</h3>
+
+        <span id="progressText">0% Completed</span>
+
+    </div>
+
+    <div class="progress">
+
+        <div
+            id="progressBar"
+            class="progress-fill">
+        </div>
+
+    </div>
+
+</div>
+
+    <!-- Add Task -->
 
     <div class="card">
 
-        <h2>My Tasks</h2>
+        <h2>Add New Task</h2>
 
         <input
             type="text"
@@ -47,24 +94,46 @@
             Add Task
         </button>
 
-        <hr>
-
-        <div id="taskList">
-
-        </div>
-
-        <br>
-
-        <button onclick="logout()">
-            Logout
-        </button>
-
     </div>
+
+    <!-- Search -->
+
+  <div class="filters">
+
+    <input
+        type="text"
+        id="searchTask"
+        placeholder="🔍 Search Tasks..."
+    >
+
+    <select id="statusFilter">
+
+        <option value="All">All Tasks</option>
+        <option value="Pending">Pending</option>
+        <option value="Completed">Completed</option>
+
+    </select>
+
+    <select id="priorityFilter">
+
+        <option value="All">All Priorities</option>
+        <option value="High">High</option>
+        <option value="Medium">Medium</option>
+        <option value="Low">Low</option>
+
+    </select>
+
+</div>
+
+    <!-- Task List -->
+
+    <div id="taskList"></div>
 
 </div>
 
 <script src="../js/api.js"></script>
 <script src="../js/script.js"></script>
+<div id="toast" class="toast"></div>
 
 </body>
 </html>
