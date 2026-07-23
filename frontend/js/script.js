@@ -25,6 +25,14 @@ function showToast(message, type = "success") {
 
 }
 
+function toggleLoader(show) {
+    const loader = document.getElementById("loader");
+
+    if (!loader) return;
+
+    loader.classList.toggle("show", show);
+}
+
 // Create Task
 
 async function createTask() {
@@ -94,6 +102,7 @@ async function loadTasks() {
 
     try {
 
+        toggleLoader(true);
         const response = await fetch(`${BASE_URL}/tasks`, {
 
             headers: {
@@ -109,6 +118,8 @@ async function loadTasks() {
             localStorage.removeItem("token");
 
             window.location.href = "login.html";
+
+            toggleLoader(false);
 
             return;
 
@@ -182,6 +193,7 @@ taskList.innerHTML = "";
 if (displayTasks.length === 0) {
 
     taskList.innerHTML = "<h3>No Tasks Available</h3>";
+      toggleLoader(false);
 
     return;
 
@@ -278,7 +290,9 @@ displayTasks.forEach(task => {
 `;
 
 });
+toggleLoader(false);
         } catch (error) {
+         toggleLoader(false);
 
         console.error(error);
 
@@ -429,7 +443,7 @@ async function completeTask(taskId) {
 
         console.error(error);
 
-        alert("Server Error");
+        showToast("Server Error", "error");
 
     }
 
@@ -441,7 +455,7 @@ function logout() {
 
     localStorage.removeItem("token");
 
-    alert("Logged Out Successfully!");
+    showToast("Logged Out Successfully!", "success");
 
     window.location.href = "login.html";
 

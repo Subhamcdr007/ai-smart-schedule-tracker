@@ -444,3 +444,39 @@ select:focus{
 .toast.warning{
     background:#f59e0b;
 }
+
+/*Loader */
+
+.loader-container{
+    position: fixed;
+    inset: 0;
+    background: rgba(255,255,255,.75);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 99999;
+
+    opacity: 0;
+    visibility: hidden;
+    transition: .3s;
+}
+
+.loader-container.show{
+    opacity: 1;
+    visibility: visible;
+}
+
+.loader{
+    width: 55px;
+    height: 55px;
+    border: 6px solid #e5e7eb;
+    border-top: 6px solid #2563eb;
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+}
+
+@keyframes spin{
+    to{
+        transform: rotate(360deg);
+    }
+}
