@@ -33,6 +33,48 @@ function toggleLoader(show) {
     loader.classList.toggle("show", show);
 }
 
+function openModal(task){
+
+    document.getElementById("editTaskId").value = task.id;
+    document.getElementById("editTitle").value = task.title;
+    document.getElementById("editDueDate").value = task.due_date;
+    document.getElementById("editPriority").value = task.priority;
+    document.getElementById("editCategory").value = task.category;
+    document.getElementById("editStatus").value = task.status;
+
+    document.getElementById("editModal").classList.add("show");
+
+}
+
+function closeModal(){
+
+    document.getElementById("editModal").classList.remove("show");
+
+}
+
+// Dark Mode
+function toggleTheme() {
+
+    document.body.classList.toggle("dark");
+
+    const themeButton = document.getElementById("themeToggle");
+
+    if (document.body.classList.contains("dark")) {
+
+        localStorage.setItem("theme", "dark");
+
+        themeButton.textContent = "☀️";
+
+    } else {
+
+        localStorage.setItem("theme", "light");
+
+        themeButton.textContent = "🌙";
+
+    }
+
+}
+
 // Create Task
 
 async function createTask() {
@@ -264,25 +306,17 @@ displayTasks.forEach(task => {
 
             : ""
         }
-<button class="edit-btn" onclick="editTask(
-            ${task.id},
-            '${task.title}',
-            '${task.due_date}',
-            '${task.priority}',
-            '${task.category}',
-            '${task.status}'
-        )">
+<button
+    class="edit-btn"
+    onclick='openModal(${JSON.stringify(task)})'>
+    ✏ Edit
+</button>
 
-            ✏ Edit
-
-        </button>
-
-        <button class="delete-btn" onclick="deleteTask(${task.id})">
-
-            🗑 Delete
-
-        </button>
-
+        <button
+    class="delete-btn"
+    onclick="openDeleteModal(${task.id})">
+    🗑 Delete
+</button>
     </div>
 
 </div>
@@ -304,30 +338,25 @@ toggleLoader(false);
 
 // Delete Task
 
-async function deleteTask(taskId) {
+async function confirmDelete() {
 
-    const confirmDelete = confirm("Delete this task?");
-
-    if (!confirmDelete) return;
+    const taskId = document.getElementById("deleteTaskId").value;
 
     try {
 
         const response = await fetch(`${BASE_URL}/tasks/${taskId}`, {
-
             method: "DELETE",
-
             headers: {
                 "Authorization": `Bearer ${token}`
             }
-
         });
 
         const data = await response.json();
 
         if (response.ok) {
 
-           showToast(data.message, "success");
-
+            closeDeleteModal();
+            showToast(data.message, "success");
             loadTasks();
 
         } else {
@@ -339,76 +368,59 @@ async function deleteTask(taskId) {
     } catch (error) {
 
         console.error(error);
-
-       showToast("Server Error", "error");
+        showToast("Server Error", "error");
 
     }
 
 }
 
-// Edit Task
 
-async function editTask(id, title, due_date, priority, category, status) {
+async function saveTask() {
 
-    const newTitle = prompt("Task Title", title);
-    if (newTitle === null) return;
+    const id = document.getElementById("editTaskId").value;
 
-    const newDueDate = prompt("Due Date (YYYY-MM-DD)", due_date);
-    if (newDueDate === null) return;
-
-    const newPriority = prompt("Priority", priority);
-    if (newPriority === null) return;
-
-    const newCategory = prompt("Category", category);
-    if (newCategory === null) return;
-
-    const newStatus = prompt("Status", status);
-    if (newStatus === null) return;
+    const updatedTask = {
+        title: document.getElementById("editTitle").value,
+        due_date: document.getElementById("editDueDate").value,
+        priority: document.getElementById("editPriority").value,
+        category: document.getElementById("editCategory").value,
+        status: document.getElementById("editStatus").value
+    };
 
     try {
 
         const response = await fetch(`${BASE_URL}/tasks/${id}`, {
-
             method: "PUT",
-
             headers: {
                 "Content-Type": "application/json",
                 "Authorization": `Bearer ${token}`
             },
-
-            body: JSON.stringify({
-                title: newTitle,
-                due_date: newDueDate,
-                priority: newPriority,
-                category: newCategory,
-                status: newStatus
-            })
-
+            body: JSON.stringify(updatedTask)
         });
 
         const data = await response.json();
 
         if (response.ok) {
 
+            closeModal();
             showToast("Task Updated Successfully!", "success");
-
             loadTasks();
 
         } else {
 
-           showToast(data.message, "success");
+            showToast(data.detail || "Update Failed", "error");
 
         }
 
     } catch (error) {
 
         console.error(error);
-
-        showToast("Session Expired!", "warning");
+        showToast("Server Error", "error");
 
     }
 
 }
+
 
 async function completeTask(taskId) {
 
@@ -482,6 +494,28 @@ if (searchInput) {
 }
 
 // Load Tasks Automatically
+const savedTheme = localStorage.getItem("theme");
 
+if (savedTheme === "dark") {
+
+    document.body.classList.add("dark");
+
+    document.getElementById("themeToggle").textContent = "☀️";
+
+}
 
 loadTasks();
+
+function openDeleteModal(taskId){
+
+    document.getElementById("deleteTaskId").value = taskId;
+
+    document.getElementById("deleteModal").classList.add("show");
+
+}
+
+function closeDeleteModal(){
+
+    document.getElementById("deleteModal").classList.remove("show");
+
+}

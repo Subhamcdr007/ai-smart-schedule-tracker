@@ -21,11 +21,49 @@ body{
     padding:30px;
 }
 
-/* ===========================
-   Header
-=========================== */
+/*Header*/
 
 .header{
+.header-actions{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:12px;
+
+}
+
+.theme-btn{
+
+    width:48px;
+
+    height:48px;
+
+    border:none;
+
+    border-radius:12px;
+
+    background:#2563eb;
+
+    color:white;
+
+    font-size:22px;
+
+    cursor:pointer;
+
+    transition:.3s;
+
+}
+
+.theme-btn:hover{
+
+    background:#1d4ed8;
+
+    transform:scale(1.05);
+
+}
+
     display:flex;
     justify-content:space-between;
     align-items:center;
@@ -52,9 +90,7 @@ body{
     background:#dc2626;
 }
 
-/* ===========================
-   Dashboard Cards
-=========================== */
+/*Dashboard Cards*/
 
 .stats{
     display:grid;
@@ -81,9 +117,7 @@ body{
     color:#6b7280;
 }
 
-/* ===========================
-   Add Task Card
-=========================== */
+/* Add Task Card */
 
 .card{
     background:white;
@@ -97,9 +131,7 @@ body{
     margin-bottom:25px;
 }
 
-/* ===========================
-   Form
-=========================== */
+/*Form*/
 
 input,
 select{
@@ -133,9 +165,7 @@ select:focus{
     background:#1d4ed8;
 }
 
-/* ===========================
-   Search
-=========================== */
+/* Search */
 
 #searchTask{
     background:white;
@@ -143,9 +173,7 @@ select:focus{
     margin-bottom:30px;
 }
 
-/* ===========================
-   Task Cards
-=========================== */
+/*Task Cards */
 
 #taskList{
 
@@ -479,4 +507,263 @@ select:focus{
     to{
         transform: rotate(360deg);
     }
+}
+
+/*Dark Mode */
+
+body.dark{
+    background:#0f172a;
+    color:#f8fafc;
+}
+
+body.dark .card,
+body.dark .stat-card,
+body.dark .progress-card,
+body.dark .task-card{
+
+    background:#1e293b;
+
+    color:#f8fafc;
+
+}
+
+body.dark input,
+body.dark select{
+
+    background:#334155;
+
+    color:white;
+
+    border:1px solid #475569;
+
+}
+
+body.dark input::placeholder{
+    color:#cbd5e1;
+}
+
+body.dark .task-info p{
+
+    color:#cbd5e1;
+
+}
+
+body.dark .progress{
+
+    background:#475569;
+
+}
+
+body.dark .theme-btn{
+
+    background:#f59e0b;
+
+}
+
+body.dark .theme-btn:hover{
+
+    background:#d97706;
+
+}/*Dark Mode */
+
+body.dark{
+    background:#0f172a;
+    color:#f8fafc;
+}
+
+body.dark .card,
+body.dark .stat-card,
+body.dark .progress-card,
+body.dark .task-card{
+
+    background:#1e293b;
+
+    color:#f8fafc;
+
+}
+
+body.dark input,
+body.dark select{
+
+    background:#334155;
+
+    color:white;
+
+    border:1px solid #475569;
+
+}
+
+body.dark input::placeholder{
+    color:#cbd5e1;
+}
+
+body.dark .task-info p{
+
+    color:#cbd5e1;
+
+}
+
+body.dark .progress{
+
+    background:#475569;
+
+}
+
+body.dark .theme-btn{
+
+    background:#f59e0b;
+
+}
+
+body.dark .theme-btn:hover{
+
+    background:#d97706;
+
+}
+
+/*Edit Modal */
+
+.modal{
+
+    position:fixed;
+
+    inset:0;
+
+    background:rgba(0,0,0,.55);
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    visibility:hidden;
+
+    opacity:0;
+
+    transition:.3s;
+
+    z-index:9999;
+
+}
+
+.modal.show{
+
+    visibility:visible;
+
+    opacity:1;
+
+}
+
+.modal-content{
+
+    width:450px;
+
+    background:white;
+
+    padding:30px;
+
+    border-radius:18px;
+
+    box-shadow:0 15px 40px rgba(0,0,0,.25);
+
+}
+
+.modal-content h2{
+
+    margin-bottom:20px;
+
+}
+
+.modal-content input,
+.modal-content select{
+
+    width:100%;
+
+    margin-bottom:15px;
+
+}
+
+.modal-buttons{
+
+    display:flex;
+
+    gap:15px;
+
+    margin-top:15px;
+
+}
+
+.save-btn{
+
+    flex:1;
+
+    background:#2563eb;
+
+    color:white;
+
+    border:none;
+
+    padding:14px;
+
+    border-radius:10px;
+
+    cursor:pointer;
+
+}
+
+.cancel-btn{
+
+    flex:1;
+
+    background:#6b7280;
+
+    color:white;
+
+    border:none;
+
+    padding:14px;
+
+    border-radius:10px;
+
+    cursor:pointer;
+
+}
+
+.modal-buttons .delete-btn{
+
+    flex:1;
+
+    background:#dc2626;
+
+    color:white;
+
+    border:none;
+
+    padding:14px;
+
+    border-radius:10px;
+
+    cursor:pointer;
+
+    font-size:16px;
+
+    font-weight:600;
+
+}
+
+.modal-buttons .delete-btn:hover{
+
+    background:#b91c1c;
+
+}
+
+/* Dark Mode */
+
+body.dark .modal-content{
+
+    background:#1e293b;
+
+    color:white;
+
 }
