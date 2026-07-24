@@ -1,8 +1,14 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
+import os
+
+from dotenv import load_dotenv
+
+load_dotenv()
+
 
 # Database URL
-DATABASE_URL = "mysql+pymysql://root:Subham2004@localhost:3306/ai_schedule_tracker"
+DATABASE_URL = os.getenv("DATABASE_URL")
 
 # Create Engine
 engine = create_engine(DATABASE_URL)
