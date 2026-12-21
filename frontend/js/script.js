@@ -8,6 +8,25 @@ if (!token) {
     window.location.href = "login.html";
 }
 
+// Escape user text before putting it into HTML, so a task title like
+// "<b>hi</b>" is shown as text instead of running as markup (XSS safety).
+function escapeHtml(value) {
+    return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+}
+
+// Remember loaded tasks by id so the Edit button can open a task
+// without embedding the whole task object inside an onclick attribute.
+let tasksById = {};
+
+function openModalById(taskId) {
+    openModal(tasksById[taskId]);
+}
+
 // Toast Notification
 function showToast(message, type = "success") {
 
@@ -37,7 +56,7 @@ function openModal(task){
 
     document.getElementById("editTaskId").value = task.id;
     document.getElementById("editTitle").value = task.title;
-    document.getElementById("editDueDate").value = task.due_date;
+    document.getElementById("editDueDate").value = task.due_date || "";
     document.getElementById("editPriority").value = task.priority;
     document.getElementById("editCategory").value = task.category;
     document.getElementById("editStatus").value = task.status;
@@ -80,7 +99,7 @@ function toggleTheme() {
 async function createTask() {
 
     const title = document.getElementById("title").value.trim();
-    const due_date = document.getElementById("due_date").value;
+    const due_date = document.getElementById("due_date").value || null;
     const priority = document.getElementById("priority").value;
     const category = document.getElementById("category").value;
 
@@ -91,7 +110,7 @@ async function createTask() {
 
     try {
 
-        const response = await fetch(`${BASE_URL}/tasks`, {
+        const response = await fetch(`${BASE_URL}/tasks?limit=100`, {
 
             method: "POST",
 
@@ -145,7 +164,7 @@ async function loadTasks() {
     try {
 
         toggleLoader(true);
-        const response = await fetch(`${BASE_URL}/tasks`, {
+        const response = await fetch(`${BASE_URL}/tasks?limit=100`, {
 
             headers: {
                 "Authorization": `Bearer ${token}`
@@ -241,7 +260,9 @@ if (displayTasks.length === 0) {
 
 }
 
+tasksById = {};
 displayTasks.forEach(task => {
+    tasksById[task.id] = task;
 
     let priorityColor = "#22c55e";
 
@@ -263,13 +284,13 @@ displayTasks.forEach(task => {
 
     <div class="task-header">
 
-        <h3>${task.title}</h3>
+        <h3>${escapeHtml(task.title)}</h3>
 
         <span
             class="priority-badge"
             style="background:${priorityColor};">
 
-            ${task.priority}
+            ${escapeHtml(task.priority)}
 
         </span>
 
@@ -277,9 +298,9 @@ displayTasks.forEach(task => {
 
     <div class="task-info">
 
-        <p><strong>📅 Due:</strong> ${task.due_date}</p>
+        <p><strong>📅 Due:</strong> ${escapeHtml(task.due_date || "No due date")}</p>
 
-        <p><strong>📂 Category:</strong> ${task.category}</p>
+        <p><strong>📂 Category:</strong> ${escapeHtml(task.category)}</p>
 
         <p>
 
@@ -287,7 +308,7 @@ displayTasks.forEach(task => {
 
             <span style="color:${statusColor};font-weight:bold;">
 
-                ${task.status}
+                ${escapeHtml(task.status)}
 
             </span>
 
@@ -308,7 +329,7 @@ displayTasks.forEach(task => {
         }
 <button
     class="edit-btn"
-    onclick='openModal(${JSON.stringify(task)})'>
+    onclick="openModalById(${task.id})">
     ✏ Edit
 </button>
 
@@ -381,7 +402,7 @@ async function saveTask() {
 
     const updatedTask = {
         title: document.getElementById("editTitle").value,
-        due_date: document.getElementById("editDueDate").value,
+        due_date: document.getElementById("editDueDate").value || null,
         priority: document.getElementById("editPriority").value,
         category: document.getElementById("editCategory").value,
         status: document.getElementById("editStatus").value

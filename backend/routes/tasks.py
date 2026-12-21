@@ -12,8 +12,6 @@ from auth import get_current_user
 router = APIRouter()
 
 
-from typing import Optional
-
 @router.get("/tasks")
 def get_tasks(
     status: Optional[str] = None,
@@ -33,10 +31,6 @@ def get_tasks(
     if status:
         query = query.filter(Task.status == status)
 
-    if title:
-        query = query.filter(Task.title.ilike(f"%{title}%"))
-
-    
     if title:
         query = query.filter(Task.title.ilike(f"%{title}%"))
 

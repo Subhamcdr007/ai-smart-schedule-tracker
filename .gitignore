@@ -1,13 +1,17 @@
-# Environment variables
+# Environment variables (real secrets — never commit)
+.env
 backend/.env
 
 # Python cache
 __pycache__/
-*.pyc
+*.py[cod]
 
-# Virtual environment
+# Virtual environments
 venv/
-.env
+.venv/
+env/
 
-# VS Code
+# Editors / OS
 .vscode/
+.idea/
+.DS_Store

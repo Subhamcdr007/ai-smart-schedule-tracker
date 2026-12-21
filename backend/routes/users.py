@@ -1,4 +1,4 @@
-from schemas.user import UserCreate, UserLogin
+from schemas.user import UserCreate
 from auth import create_access_token, verify_password, hash_password
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -28,6 +28,17 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
             detail="Email already registered"
         )
 
+    # Check if username already exists
+    existing_username = db.query(User).filter(
+        User.username == user.username
+    ).first()
+
+    if existing_username:
+        raise HTTPException(
+            status_code=400,
+            detail="Username already taken"
+        )
+
     # Create new user
     new_user = User(
         username=user.username,
@@ -52,14 +63,12 @@ def login(
 ):
     email = form_data.username.lower()
 
-    print("Email received:", email)
 
     # Find user
     db_user = db.query(User).filter(
         User.email == email
     ).first()
 
-    print("User found:", db_user)
 
     if not db_user:
         raise HTTPException(
@@ -67,14 +76,12 @@ def login(
             detail="Invalid email or password"
         )
 
-    print("Stored hash:", db_user.password)
 
     password_match = verify_password(
         form_data.password,
         db_user.password
     )
 
-    print("Password matches:", password_match)
 
     if not password_match:
         raise HTTPException(

@@ -7,8 +7,15 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
-# Database URL
+# Database URL (PostgreSQL). Copy backend/.env.example to backend/.env
+# and fill in your own DATABASE_URL there; never commit the real value.
 DATABASE_URL = os.getenv("DATABASE_URL")
+
+if not DATABASE_URL:
+    raise RuntimeError(
+        "DATABASE_URL is not set. Copy backend/.env.example to "
+        "backend/.env and add your PostgreSQL connection URL."
+    )
 
 # Create Engine
 engine = create_engine(

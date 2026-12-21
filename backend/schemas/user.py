@@ -7,6 +7,5 @@ class UserCreate(BaseModel):
     password: str
 
 
-class UserLogin(BaseModel):
-    email: EmailStr
-    password: str
+# Note: there is no UserLogin schema because the /login endpoint uses
+# OAuth2PasswordRequestForm (form fields), not a JSON body.
